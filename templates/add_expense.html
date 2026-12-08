@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Add Expense — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .auth-card {
+        max-width: 500px;
+    }
+    .form-group select {
+            padding: 0;
+        }
+    .category-option {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        cursor: pointer;
+    }
+    .category-option:hover {
+        background: #f5f5f5;
+    }
+    .category-option.selected {
+        background: #f0f8ff;
+    }
+    .category-icon {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if user %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1 class="auth-title">Add New Expense</h1>
+            <p class="auth-subtitle">Record a transaction to your budget</p>
+        </div>
+
+        <div class="auth-card">
+            {% if error %}
+            <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('add_expense') }}">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category_id" required style="width:100%; padding: 0.75rem; margin-top: 0.5rem;">
+                        <option value="">-- Select Category --</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.icon }} {{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0"
+                           class="form-input" placeholder="0.00"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description (optional)</label>
+                    <input type="text" id="description" name="description"
+                           class="form-input" placeholder="Grocery shopping">
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date"
+                           class="form-input" required>
+                </div>
+                <button type="submit" class="btn-submit">Save Expense</button>
+            </form>
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem;">
+            <a href="{{ url_for('profile') }}">← Back to Dashboard</a>
+        </p>
+    </div>
+</section>
+{% else %}
+<div class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-error">Please <a href="{{ url_for('login') }}">sign in</a> to add expenses.</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
